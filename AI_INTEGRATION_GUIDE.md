@@ -1,4 +1,4 @@
-# AI Coding Agent Integration Guide — AzmoonNegar Standalone Editor SDK (v0.2.8)
+# AI Coding Agent Integration Guide — AzmoonNegar Standalone Editor SDK (v0.2.9)
 
 > **Purpose:** Hand this file (along with the `azmoon-editor/` folder) to any AI coding assistant (Cursor, Claude Code, GitHub Copilot, Windsurf, ChatGPT, Gemini) to integrate the full **AzmoonNegar Editor** into any PHP, Laravel, WordPress, Node.js, or HTML/JS project with zero guesswork.
 
@@ -7,7 +7,7 @@
 ## 1. Copy-Paste Prompt for Any AI Assistant
 
 ```text
-Integrate the AzmoonNegar Standalone Editor SDK (v0.2.8) into this project by following AI_INTEGRATION_GUIDE.md strictly:
+Integrate the AzmoonNegar Standalone Editor SDK (v0.2.9) into this project by following AI_INTEGRATION_GUIDE.md strictly:
 1. Serve the 2 prebuilt files from azmoon-editor/ (azmoon-editor.js and azmoon-editor.css) statically — do NOT run npm build inside the host app.
 2. Replace the target question/content form fields with AzmoonEditor (auto-init via <textarea data-azmoon-editor="true"> or programmatic AzmoonEditor.mount()).
 3. Store ONLY the raw editable HTML (rawHtml) in a LONGTEXT utf8mb4 database column after running server-side sanitizeHtml().
@@ -27,11 +27,11 @@ azmoon-editor/
 └── azmoon-editor.css   # Complete Tailwind + TipTap + Syntax + embedded offline KaTeX fonts
 ```
 
-Include both files once per page with cache-busting query `?v=0.2.8`:
+Include both files once per page with cache-busting query `?v=0.2.9`:
 
 ```html
-<link rel="stylesheet" href="/assets/azmoon-editor/azmoon-editor.css?v=0.2.8" />
-<script defer src="/assets/azmoon-editor/azmoon-editor.js?v=0.2.8"></script>
+<link rel="stylesheet" href="/assets/azmoon-editor/azmoon-editor.css?v=0.2.9" />
+<script defer src="/assets/azmoon-editor/azmoon-editor.js?v=0.2.9"></script>
 ```
 
 ---
@@ -40,28 +40,41 @@ Include both files once per page with cache-busting query `?v=0.2.8`:
 
 ```ts
 interface AzmoonEditorGlobal {
-  version: string; // "0.2.8"
+  version: string; // "0.2.9"
+  FONTS: {
+    defaultPersian: 'B Mitra';
+    defaultEnglish: 'Courier New';
+    persian: Array<{ value: string; label: string }>;
+    english: Array<{ value: string; label: string; isMonospace?: boolean }>; // includes Courier New, JetBrains Mono, Times New Roman, Arial, Calibri, Cambria, Consolas, Georgia, Segoe UI
+  };
   mount(target: string | HTMLElement, options?: {
     initialHtml?: string;
+    value?: string;
     syncTextarea?: string | HTMLTextAreaElement | null;
     placeholder?: string;
+    persianFont?: string;                           // Default: 'B Mitra'
+    englishFont?: string;                           // Default: 'Courier New' (applies strictly to code & English text)
     fontStyle?: 'modern' | 'classic';
     dir?: 'rtl' | 'ltr';
     onChange?: (rawHtml: string, renderedHtml: string) => void;
   }): {
     readonly version: string;
     getHTML(): string;                              // Editable rawHtml -> STORE THIS IN DB
-    getRenderedHTML(showCorrectChoice?: boolean): string;
+    getRenderedHTML(opts?: boolean | { showCorrectChoice?: boolean; persianFont?: string; englishFont?: string }): string;
     setHTML(html: string): void;                    // Reload record into open modal editor
+    setFonts(fonts: { persianFont?: string; englishFont?: string }): void;
     destroy(): void;                                // Clean unmount when closing modal
   };
   autoInit(selector?: string): unknown[];           // Default: '[data-azmoon-editor]'
-  hydrate(rawHtml: string, showCorrectChoice?: boolean): string;
+  hydrate(rawHtml: string, opts?: boolean | { showCorrectChoice?: boolean; persianFont?: string; englishFont?: string }): string;
   render(target: string | HTMLElement, rawHtml: string, options?: {
     showCorrectChoice?: boolean;
+    persianFont?: string;                           // Default: 'B Mitra' (Persian text + image captions)
+    englishFont?: string;                           // Default: 'Courier New' (code blocks + English text only)
     fontStyle?: 'modern' | 'classic';
     dir?: 'rtl' | 'ltr';
   }): void;
+  setFonts(fonts: { persianFont?: string; englishFont?: string }): void; // Live-update all editors & rendered views on page
   renderAll(selector?: string): number;             // Default: '[data-azmoon-view]'
 }
 ```
@@ -84,4 +97,4 @@ interface AzmoonEditorGlobal {
    - After injecting new HTML via `fetch`/jQuery/Livewire/HTMX, call `window.AzmoonEditor.renderAll()` and `window.AzmoonEditor.autoInit()`.
    - Inside edit modals, either reuse one mounted editor via `editor.setHTML(record.body_html)` or call `editor.destroy()` before unmounting.
 6. **Centralized Updates Across All Pages:**
-   - Replace only the 2 files inside `azmoon-editor/` and bump `?v=0.2.8` to upgrade every form and viewer page simultaneously.
+   - Replace only the 2 files inside `azmoon-editor/` and bump `?v=0.2.9` to upgrade every form and viewer page simultaneously.

@@ -1,4 +1,4 @@
--- AzmoonNegar Standalone SDK MySQL Schema (v0.2.8)
+-- AzmoonNegar Standalone SDK MySQL Schema (v0.2.9)
 CREATE TABLE IF NOT EXISTS azmoon_questions (
     id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     exam_id BIGINT UNSIGNED NULL,

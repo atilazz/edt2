@@ -1,6 +1,6 @@
 <?php
 /**
- * AzmoonNegar Standalone Editor — PHP Helper Plugin (v0.2.8)
+ * AzmoonNegar Standalone Editor — PHP Helper Plugin (v0.2.9)
  *
  * پلاگین سبک و بدون وابستگی برای استفاده از ویرایشگر آزمون‌نگار در هر پروژه PHP
  * ویژگی‌ها:
@@ -13,14 +13,38 @@
 if (!class_exists('AzmoonEditor')) {
     class AzmoonEditor
     {
-        public const VERSION = '0.2.8';
+        public const VERSION = '0.2.9';
+        public const DEFAULT_PERSIAN_FONT = 'B Mitra';
+        public const DEFAULT_ENGLISH_FONT = 'Courier New';
+
+        public const PERSIAN_FONTS = [
+            'B Mitra'    => 'B Mitra (پیش‌فرض رسمی)',
+            'B Nazanin'  => 'B Nazanin (بی‌نازنین)',
+            'B Zar'      => 'B Zar (بی‌زر)',
+            'B Lotus'    => 'B Lotus (بی‌لوتوس)',
+            'B Yekan'    => 'B Yekan (بی‌یکان)',
+            'B Roya'     => 'B Roya (بی‌رویا)',
+            'Vazirmatn'  => 'Vazirmatn (وزیرمتن)',
+            'Amiri'      => 'Amiri (امیری – کلاسیک آزمون‌نگار)',
+            'Tahoma'     => 'Tahoma (تاهوما)',
+        ];
+
+        public const ENGLISH_FONTS = [
+            'Courier New'     => 'Courier New (پیش‌فرض کد و انگلیسی)',
+            'JetBrains Mono'  => 'JetBrains Mono (فونت کد آزمون‌نگار)',
+            'Times New Roman' => 'Times New Roman (تایمز کلاسیک)',
+            'Arial'           => 'Arial (آریال)',
+            'Calibri'         => 'Calibri (کالیبری)',
+            'Cambria'         => 'Cambria (کمبریا)',
+            'Consolas'        => 'Consolas (کنسولاس – کدنویسی)',
+            'Georgia'         => 'Georgia (جورجیا)',
+            'Segoe UI'        => 'Segoe UI (سگوئی)',
+        ];
+
         private static bool $assetsPrinted = false;
 
         /**
-         * بارگذاری فایل‌های CSS و JS ویرایشگر (فقط یک‌بار در هر صفحه — معمولاً در <head> یا قبل از </body>)
-         *
-         * @param string $baseUrl مسیر وب پوشه azmoon-editor (مثلاً '/assets/azmoon-editor' یا './azmoon-editor')
-         * @param string|null $version نسخه جهت جلوگیری از کش مرورگر پس از آپدیت
+         * بارگذاری فایل‌های CSS و JS ویرایشگر (فقط یک‌بار در هر صفحه — معمولاً در <head>)
          */
         public static function assets(string $baseUrl = './azmoon-editor', ?string $version = null): string
         {
@@ -38,7 +62,7 @@ if (!class_exists('AzmoonEditor')) {
                 '<!-- AzmoonNegar Standalone Editor v' . self::VERSION . ' -->',
                 '<link rel="preconnect" href="https://fonts.googleapis.com" />',
                 '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />',
-                '<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />',
+                '<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700&family=Amiri:wght@400;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />',
                 '<link rel="stylesheet" href="' . $cssUrl . '" />',
                 '<script defer src="' . $jsUrl . '"></script>',
             ]);
@@ -46,67 +70,59 @@ if (!class_exists('AzmoonEditor')) {
 
         /**
          * درج یک فیلد ویرایشگر کامل داخل فرم PHP
-         * مقدار آن به‌صورت خودکار در $_POST[$name] ارسال می‌شود.
-         * برای ویرایش مجدد رکورد قبلی، کافیست HTML خام ذخیره‌شده از دیتابیس را در $value پاس بدهید.
-         *
-         * @param string $name نام فیلد فرم (مثلاً 'question_body' یا 'answer_html')
-         * @param string $value مقدار اولیه HTML خام (برای ساخت جدید خالی، برای ویرایش مقدار دیتابیس)
-         * @param array{
-         *   id?: string,
-         *   placeholder?: string,
-         *   fontStyle?: 'modern'|'classic',
-         *   dir?: 'rtl'|'ltr'
-         * } $options تنظیمات اختیاری
          */
         public static function field(string $name, string $value = '', array $options = []): string
         {
             $id          = $options['id'] ?? ('azmoon_' . preg_replace('/[^a-zA-Z0-9_-]/', '_', $name));
             $placeholder = $options['placeholder'] ?? 'متن سوال را اینجا بنویسید یا از دکمه «+ افزودن» استفاده کنید...';
+            $persianFont = trim((string) ($options['persianFont'] ?? self::DEFAULT_PERSIAN_FONT)) ?: self::DEFAULT_PERSIAN_FONT;
+            $englishFont = trim((string) ($options['englishFont'] ?? self::DEFAULT_ENGLISH_FONT)) ?: self::DEFAULT_ENGLISH_FONT;
             $fontStyle   = ($options['fontStyle'] ?? 'modern') === 'classic' ? 'classic' : 'modern';
             $dir         = ($options['dir'] ?? 'rtl') === 'ltr' ? 'ltr' : 'rtl';
 
-            $escName  = htmlspecialchars($name, ENT_QUOTES, 'UTF-8');
-            $escId    = htmlspecialchars($id, ENT_QUOTES, 'UTF-8');
-            $escPh    = htmlspecialchars($placeholder, ENT_QUOTES, 'UTF-8');
-            $escValue = htmlspecialchars($value, ENT_QUOTES, 'UTF-8');
-
             return '<textarea'
-                . ' id="' . $escId . '"'
-                . ' name="' . $escName . '"'
+                . ' id="' . htmlspecialchars($id, ENT_QUOTES, 'UTF-8') . '"'
+                . ' name="' . htmlspecialchars($name, ENT_QUOTES, 'UTF-8') . '"'
                 . ' data-azmoon-editor="true"'
-                . ' data-placeholder="' . $escPh . '"'
+                . ' data-placeholder="' . htmlspecialchars($placeholder, ENT_QUOTES, 'UTF-8') . '"'
+                . ' data-persian-font="' . htmlspecialchars($persianFont, ENT_QUOTES, 'UTF-8') . '"'
+                . ' data-english-font="' . htmlspecialchars($englishFont, ENT_QUOTES, 'UTF-8') . '"'
                 . ' data-font-style="' . $fontStyle . '"'
                 . ' data-dir="' . $dir . '"'
                 . ' rows="6"'
                 . ' style="width:100%;"'
-                . '>' . $escValue . '</textarea>';
+                . '>' . htmlspecialchars($value, ENT_QUOTES, 'UTF-8') . '</textarea>';
         }
 
         /**
-         * نمایش و رندر دقیق خروجی ذخیره‌شده در هر جای سایت (برگه آزمون، پاسخ‌نامه، کارنامه و...)
-         *
-         * @param string $rawHtml HTML خام ذخیره‌شده در دیتابیس
-         * @param bool $showCorrectChoice نمایش کلید گزینه صحیح با کادر سبز (true برای دبیر / پاسخ‌نامه)
-         * @param 'modern'|'classic' $fontStyle نوع فونت نمایش
-         * @param string $extraClass کلاس CSS اضافه اختیاری
+         * نمایش و رندر دقیق خروجی ذخیره‌شده با فونت فارسی (پیش‌فرض B Mitra) و انگلیسی/کد (پیش‌فرض Courier New)
          */
         public static function view(
             string $rawHtml,
             bool $showCorrectChoice = false,
-            string $fontStyle = 'modern',
+            string $persianFont = self::DEFAULT_PERSIAN_FONT,
+            string $englishFont = self::DEFAULT_ENGLISH_FONT,
             string $extraClass = ''
         ): string {
-            $safeHtml  = self::sanitizeHtml($rawHtml);
-            $font      = $fontStyle === 'classic' ? 'classic' : 'modern';
-            $showAns   = $showCorrectChoice ? 'true' : 'false';
-            $cls       = trim('azmoon-viewer ' . $extraClass);
-            $escCls    = htmlspecialchars($cls, ENT_QUOTES, 'UTF-8');
+            $fontStyle = 'modern';
+            if ($persianFont === 'classic') {
+                $fontStyle = 'classic';
+                $persianFont = self::DEFAULT_PERSIAN_FONT;
+            } elseif ($persianFont === 'modern' || trim($persianFont) === '') {
+                $persianFont = self::DEFAULT_PERSIAN_FONT;
+            }
+            $safeEnglish = trim($englishFont) !== '' ? $englishFont : self::DEFAULT_ENGLISH_FONT;
+            $safeHtml    = str_ireplace('</template>', '&lt;/template&gt;', self::sanitizeHtml($rawHtml));
+            $showAns     = $showCorrectChoice ? 'true' : 'false';
+            $cls         = trim('azmoon-viewer ' . $extraClass);
 
-            // استفاده از <template> باعث می‌شود مرورگر کد خام را دستکاری نکند و AzmoonEditor آن را کامل رندر کند
-            return '<div class="' . $escCls . '"'
+            return '<div class="' . htmlspecialchars($cls, ENT_QUOTES, 'UTF-8') . '"'
                 . ' data-azmoon-view="true"'
                 . ' data-show-answer="' . $showAns . '"'
-                . ' data-font-style="' . $font . '"'
+                . ' data-font-style="' . $fontStyle . '"'
+                . ' data-persian-font="' . htmlspecialchars($persianFont, ENT_QUOTES, 'UTF-8') . '"'
+                . ' data-english-font="' . htmlspecialchars($safeEnglish, ENT_QUOTES, 'UTF-8') . '"'
+                . ' data-dir="rtl"'
                 . ' dir="rtl">'
                 . '<template>' . $safeHtml . '</template>'
                 . '</div>';

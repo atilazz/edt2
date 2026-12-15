@@ -1,5 +1,5 @@
 {{--
-    کامپوننت آماده Laravel Blade برای ویرایشگر مستقل آزمون‌نگار (v0.2.8)
+    کامپوننت آماده Laravel Blade برای ویرایشگر مستقل آزمون‌نگار (v0.2.9)
 
     ۱) پوشه azmoon-editor/ را کپی کنید در: public/vendor/azmoon-editor/
     ۲) این فایل را قرار دهید در: resources/views/components/azmoon-editor.blade.php
@@ -18,10 +18,12 @@
     'value' => '',
     'id' => null,
     'placeholder' => 'متن سوال، فرمول، جدول، تصویر یا کد را اینجا بنویسید...',
+    'persianFont' => 'B Mitra',
+    'englishFont' => 'Courier New',
     'fontStyle' => 'modern',
     'dir' => 'rtl',
     'assetBase' => 'vendor/azmoon-editor',
-    'sdkVersion' => '0.2.8',
+    'sdkVersion' => '0.2.9',
 ])
 
 @php
@@ -31,7 +33,7 @@
 @once
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700&family=Amiri:wght@400;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="{{ asset(trim($assetBase, '/') . '/azmoon-editor.css') }}?v={{ $sdkVersion }}" />
     <script defer src="{{ asset(trim($assetBase, '/') . '/azmoon-editor.js') }}?v={{ $sdkVersion }}"></script>
 @endonce
@@ -41,6 +43,8 @@
     name="{{ $name }}"
     data-azmoon-editor="true"
     data-placeholder="{{ $placeholder }}"
+    data-persian-font="{{ $persianFont ?: 'B Mitra' }}"
+    data-english-font="{{ $englishFont ?: 'Courier New' }}"
     data-font-style="{{ $fontStyle === 'classic' ? 'classic' : 'modern' }}"
     data-dir="{{ $dir === 'ltr' ? 'ltr' : 'rtl' }}"
     rows="6"
