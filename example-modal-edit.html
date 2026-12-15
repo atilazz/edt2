@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>دمو ویرایش داخل مودال — ویرایشگر مستقل آزمون‌نگار v0.2.7</title>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./azmoon-editor/azmoon-editor.css?v=0.2.7" />
+  <script defer src="./azmoon-editor/azmoon-editor.js?v=0.2.7"></script>
+  <style>
+    body { font-family: 'Vazirmatn', Tahoma, sans-serif; background: #f1f5f9; color: #0f172a; margin: 0; padding: 24px; }
+    .container { max-width: 960px; margin: 0 auto; }
+    .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 18px; margin-bottom: 14px; }
+    .row { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .btn { border: none; border-radius: 8px; padding: 8px 14px; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .btn-primary { background: #2563eb; color: #fff; }
+    .btn-ghost { background: #e2e8f0; color: #0f172a; }
+    .backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 999; }
+    .backdrop.open { display: flex; }
+    .modal { background: #fff; border-radius: 16px; width: min(920px, 100%); max-height: 92vh; overflow: auto; padding: 20px; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25); }
+  </style>
+</head>
+<body>
+<div class="container">
+  <div class="card row">
+    <div>
+      <h1 style="margin:0 0 4px;font-size:19px;">ویرایش چندین سوال داخل یک Modal (v0.2.7)</h1>
+      <p style="margin:0;color:#475569;font-size:13px;">الگوی استاندارد استفاده مجدد از یک نمونه ادیتور با <code>setHTML()</code> و <code>destroy()</code></p>
+    </div>
+    <button class="btn btn-primary" id="btn-add">+ سوال جدید</button>
+  </div>
+  <div id="question-list"></div>
+</div>
+
+<div class="backdrop" id="modal-backdrop">
+  <div class="modal">
+    <div class="row" style="margin-bottom:14px;">
+      <strong id="modal-title">ویرایش سوال</strong>
+      <button class="btn btn-ghost" id="btn-close">بستن</button>
+    </div>
+    <div id="modal-editor-mount"></div>
+    <div class="row" style="justify-content:flex-end;margin-top:14px;">
+      <button class="btn btn-ghost" id="btn-cancel">انصراف</button>
+      <button class="btn btn-primary" id="btn-save">ذخیره تغییرات</button>
+    </div>
+  </div>
+</div>
+
+<script>
+window.addEventListener('DOMContentLoaded', function () {
+  var items = [
+    { id: 1, title: 'سوال فیزیک (قانون دوم نیوتن)', html: '<p dir="rtl">شتاب جسمی به جرم <span data-math-latex="m = 4\\,\\text{kg}" data-display-mode="false"></span> تحت اثر نیروی <span data-math-latex="F = 20\\,\\text{N}" data-display-mode="false"></span> چقدر است؟</p>' },
+    { id: 2, title: 'سوال شیمی (واکنش خنثی‌شدن)', html: '<p dir="rtl">معادله واکنش <span data-math-latex="\\ce{HCl + NaOH -> NaCl + H2O}" data-display-mode="false"></span> را موازنه کنید.</p>' }
+  ];
+  var activeId = null;
+  var modalEditor = null;
+  var listEl = document.getElementById('question-list');
+  var backdrop = document.getElementById('modal-backdrop');
+  var mountEl = document.getElementById('modal-editor-mount');
+  var titleEl = document.getElementById('modal-title');
+
+  function renderList() {
+    listEl.innerHTML = '';
+    items.forEach(function (item, idx) {
+      var card = document.createElement('div');
+      card.className = 'card';
+      var header = document.createElement('div');
+      header.className = 'row';
+      header.style.marginBottom = '10px';
+      var label = document.createElement('strong');
+      label.textContent = (idx + 1) + ') ' + item.title;
+      var editBtn = document.createElement('button');
+      editBtn.className = 'btn btn-primary';
+      editBtn.textContent = 'ویرایش در مودال';
+      editBtn.addEventListener('click', function () { openModal(item.id); });
+      header.appendChild(label);
+      header.appendChild(editBtn);
+      var body = document.createElement('div');
+      window.AzmoonEditor.render(body, item.html, { showCorrectChoice: true, dir: 'rtl' });
+      card.appendChild(header);
+      card.appendChild(body);
+      listEl.appendChild(card);
+    });
+  }
+
+  function openModal(id) {
+    activeId = id;
+    var found = items.find(function (x) { return x.id === id; });
+    titleEl.textContent = found ? 'ویرایش: ' + found.title : 'افزودن سوال جدید';
+    var initialHtml = found ? found.html : '<p dir="rtl"></p>';
+    backdrop.classList.add('open');
+    if (!modalEditor) {
+      modalEditor = window.AzmoonEditor.mount(mountEl, { initialHtml: initialHtml, placeholder: 'متن سوال را اینجا بنویسید...' });
+    } else {
+      modalEditor.setHTML(initialHtml);
+    }
+  }
+
+  function closeModal() { backdrop.classList.remove('open'); }
+
+  document.getElementById('btn-add').addEventListener('click', function () { openModal(null); });
+  document.getElementById('btn-close').addEventListener('click', closeModal);
+  document.getElementById('btn-cancel').addEventListener('click', closeModal);
+  document.getElementById('btn-save').addEventListener('click', function () {
+    if (!modalEditor) return;
+    var rawHtml = modalEditor.getHTML();
+    if (activeId === null) {
+      items.push({ id: Date.now(), title: 'سوال جدید ' + (items.length + 1), html: rawHtml });
+    } else {
+      var target = items.find(function (x) { return x.id === activeId; });
+      if (target) target.html = rawHtml;
+    }
+    closeModal();
+    renderList();
+  });
+
+  renderList();
+});
+</script>
+</body>
+</html>

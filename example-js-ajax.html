@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>دمو جاوااسکریپت و AJAX — ویرایشگر مستقل آزمون‌نگار v0.2.7</title>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./azmoon-editor/azmoon-editor.css?v=0.2.7" />
+  <script defer src="./azmoon-editor/azmoon-editor.js?v=0.2.7"></script>
+  <style>
+    body { margin: 0; background: #f6f7f9; font-family: 'Vazirmatn', Tahoma, sans-serif; color: #0f172a; }
+    .wrap { max-width: 960px; margin: 28px auto; padding: 0 16px 50px; }
+    .panel { background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 18px; margin-bottom: 18px; }
+    .bar { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .btn { padding: 8px 14px; border-radius: 8px; border: 1px solid #cbd5e1; background: #fff; font-family: inherit; font-size: 12px; font-weight: 600; cursor: pointer; }
+    .btn-primary { background: #2563eb; border-color: #2563eb; color: #fff; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1 style="font-size:19px;margin:0 0 16px;">استفاده برنامه‌نویسی (JavaScript / AJAX) از AzmoonEditor v0.2.7</h1>
+
+    <div class="panel">
+      <div id="my-editor"></div>
+      <div class="bar">
+        <button class="btn btn-primary" id="btn-save">دریافت خروجی و رندر زنده</button>
+        <button class="btn" id="btn-load-sample">بارگذاری یک سوال نمونه برای ویرایش</button>
+        <label style="display:inline-flex;align-items:center;gap:6px;font-size:12px;margin-right:auto;">
+          <input type="checkbox" id="chk-answer" />
+          نمایش پاسخ صحیح در پیش‌نمایش
+        </label>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div style="font-size:13px;font-weight:700;color:#475569;margin-bottom:10px;">خروجی رندرشده (دقیقاً مشابه برگه آزمون و چاپ):</div>
+      <div id="my-preview"></div>
+    </div>
+  </div>
+
+  <script>
+    window.addEventListener('DOMContentLoaded', function () {
+      var previewEl = document.getElementById('my-preview');
+      var chkAnswer = document.getElementById('chk-answer');
+
+      // ۱) راه‌اندازی ویرایشگر مستقل روی هر div دلخواه
+      var editor = AzmoonEditor.mount('#my-editor', {
+        initialHtml: '<p dir="rtl">معادله <span data-math-latex="x^2 - 5x + 6 = 0" data-display-mode="false"></span> را حل کنید.</p>',
+        placeholder: 'سوال خود را اینجا بنویسید...',
+        onChange: function (rawHtml) {
+          // رندر آنی هنگام تایپ (اختیاری)
+          AzmoonEditor.render(previewEl, rawHtml, {
+            showCorrectChoice: chkAnswer.checked
+          });
+        }
+      });
+
+      // رندر اولیه
+      AzmoonEditor.render(previewEl, editor.getHTML(), { showCorrectChoice: false });
+
+      chkAnswer.addEventListener('change', function () {
+        AzmoonEditor.render(previewEl, editor.getHTML(), {
+          showCorrectChoice: chkAnswer.checked
+        });
+      });
+
+      // ۲) نمونه ارسال به API / PHP با fetch()
+      document.getElementById('btn-save').addEventListener('click', function () {
+        var rawHtml = editor.getHTML(); // این مقدار را در MySQL ذخیره کنید تا بعداً قابل ویرایش مجدد باشد!
+        AzmoonEditor.render(previewEl, rawHtml, { showCorrectChoice: chkAnswer.checked });
+        console.log('RAW HTML برای ذخیره در دیتابیس:', rawHtml);
+        /*
+        fetch('/api/save-question.php', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ body_html: rawHtml })
+        });
+        */
+      });
+
+      // ۳) بارگذاری محتوای قبلی از سرور برای ویرایش مجدد
+      document.getElementById('btn-load-sample').addEventListener('click', function () {
+        var fromServer = '<p dir="rtl">خروجی کد پایتون زیر چیست؟</p>'
+          + '<pre data-code-theme="dark" data-code-syntax="on" data-code-language="python"><code>def sq(n):\n    return n * n\nprint(sq(5))</code></pre>';
+        editor.setHTML(fromServer);
+        AzmoonEditor.render(previewEl, fromServer, { showCorrectChoice: chkAnswer.checked });
+      });
+    });
+  </script>
+</body>
+</html>
