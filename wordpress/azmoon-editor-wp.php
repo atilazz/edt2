@@ -2,7 +2,7 @@
 /**
  * Plugin Name: AzmoonNegar Standalone Editor SDK
  * Description: ویرایشگر مستقل آزمون‌نگار برای وردپرس با پشتیبانی کامل از فرمول‌های KaTeX، شیمی، کد رنگی، نمودار و سوالات تستی.
- * Version: 0.2.7
+ * Version: 0.2.8
  * Author: AzmoonNegar
  *
  * نحوه نصب:
@@ -15,7 +15,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-define('AZMOON_EDITOR_WP_VERSION', '0.2.7');
+define('AZMOON_EDITOR_WP_VERSION', '0.2.8');
 
 add_action('wp_enqueue_scripts', 'azmoon_editor_wp_enqueue_assets');
 add_action('admin_enqueue_scripts', 'azmoon_editor_wp_enqueue_assets');

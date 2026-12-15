@@ -1,6 +1,6 @@
 <?php
 /**
- * AzmoonNegar Standalone Editor — PHP Helper Plugin (v0.2.7)
+ * AzmoonNegar Standalone Editor — PHP Helper Plugin (v0.2.8)
  *
  * پلاگین سبک و بدون وابستگی برای استفاده از ویرایشگر آزمون‌نگار در هر پروژه PHP
  * ویژگی‌ها:
@@ -13,7 +13,7 @@
 if (!class_exists('AzmoonEditor')) {
     class AzmoonEditor
     {
-        public const VERSION = '0.2.7';
+        public const VERSION = '0.2.8';
         private static bool $assetsPrinted = false;
 
         /**
