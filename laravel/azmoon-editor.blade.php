@@ -1,5 +1,5 @@
 {{--
-    کامپوننت آماده Laravel Blade برای ویرایشگر مستقل آزمون‌نگار (v0.2.9)
+    کامپوننت آماده Laravel Blade برای ویرایشگر مستقل آزمون‌نگار (v0.2.10)
 
     ۱) پوشه azmoon-editor/ را کپی کنید در: public/vendor/azmoon-editor/
     ۲) این فایل را قرار دهید در: resources/views/components/azmoon-editor.blade.php
@@ -23,7 +23,7 @@
     'fontStyle' => 'modern',
     'dir' => 'rtl',
     'assetBase' => 'vendor/azmoon-editor',
-    'sdkVersion' => '0.2.9',
+    'sdkVersion' => '0.2.10',
 ])
 
 @php
